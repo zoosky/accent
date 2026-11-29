@@ -13,6 +13,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   changelog entry and the tag. It packages the crate with a dry run,
   and only then tags, pushes and publishes.
 
+### Security
+
+- Accept RUSTSEC-2026-0620 in `.cargo/audit.toml`. The AVX-512 backend
+  of `curve25519-dalek` 4.1.3, which `pgp` uses, can compute a wrong
+  scalar multiplication with a point that an attacker selects. The fix
+  is in 5.1.0 only, and `pgp` 0.21.1 still requires 4.x. A build uses
+  that backend only on a nightly compiler and a CPU with AVX-512. The
+  installer verifies against its embedded key, and the worst case is a
+  valid signature that fails, so the install stops.
+- Update `rustix` from 1.1.4 to 1.1.6 in the lockfile. This clears the
+  unsound warning RUSTSEC-2026-0486 in the xattr functions.
+
 ## [0.1.4] - 2026-11-05
 
 ### Security

@@ -12,6 +12,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   is merged. It verifies the branch, the tree, the version, the
   changelog entry and the tag. It packages the crate with a dry run,
   and only then tags, pushes and publishes.
+- CI checks `Cargo.lock` with `cargo audit` on each push and pull
+  request, and every Monday, because a new advisory can apply with no
+  change in this repository. The job fails on a vulnerability that
+  `.cargo/audit.toml` does not accept.
 
 ### Security
 

@@ -1,12 +1,17 @@
 # cargo-audit configuration for the installer.
 #
-# Last review: 2026-11-05. Both ignores are timing side channels in the
-# `pgp` dependency tree. The installer uses `pgp` only to verify the
-# release signature with the embedded public key (src/verify.rs). It
-# holds no private key, so a timing oracle exposes no secret. No pgp
-# release removes the two crates: pgp 0.21.0 still requires rsa ^0.9.10
-# and elliptic-curve ^0.13 (crypto-bigint 0.5). Re-check both ignores
-# when pgp moves to the RustCrypto 0.14 stack.
+# Last review: 2026-11-29. All three ignores are in the `pgp` dependency
+# tree. The installer uses `pgp` only to verify the release signature
+# with the embedded public key (src/verify.rs), whose fingerprint it
+# checks. It holds no private key.
+#
+# - RUSTSEC-2023-0071 and RUSTSEC-2026-0387 are timing side channels, so
+#   a timing oracle exposes no secret. pgp 0.21.1 still requires rsa
+#   ^0.9.10 and elliptic-curve ^0.13 (crypto-bigint 0.5). Re-check both
+#   when pgp moves to the RustCrypto 0.14 stack.
+# - RUSTSEC-2026-0620 has its fix in curve25519-dalek 5.1.0 only, and
+#   pgp 0.21.1 still requires curve25519-dalek ^4.1.3. Remove the ignore
+#   when pgp moves to curve25519-dalek 5.
 
 [advisories]
 ignore = [
@@ -17,4 +22,12 @@ ignore = [
   # (>=0.7.6) is semver-incompatible and blocked on the pgp dependency
   # tree. Verification-only use.
   "RUSTSEC-2026-0387",
+  # curve25519-dalek 4.1.3: the AVX-512 backend can compute a wrong
+  # scalar multiplication with a point that an attacker selects. In 4.x
+  # a build uses that backend only on a nightly compiler and a CPU with
+  # avx512ifma and avx512vl. The point that the installer verifies
+  # against is the embedded key, not a point that an attacker selects.
+  # The worst case that the advisory names for ed25519-dalek is that a
+  # valid signature fails, and then the installer stops. No 4.x fix.
+  "RUSTSEC-2026-0620",
 ]
